@@ -21,6 +21,37 @@
 
 ---
 
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    UI["React + Vite Campus Portal<br/>Overview & CampusMap · AI Match Engine · Lost & Found Feed · Claims & QR Passes · Hotspots"]
+    API["FastAPI Backend (main.py)<br/>Items & Uploads · Auth & Roles · Matches · Claims · Analytics"]
+
+    subgraph AI["Multi-Modal AI Matching Engine"]
+        NLP["NLP Text Similarity (matcher.py)<br/>TF-IDF Cosine + RapidFuzz + Campus Synonyms (45%)"]
+        CV["Computer Vision (vision.py)<br/>64-bit dHash + 24-bin HSV/RGB Histogram + Dominant Color (25%)"]
+        CTX["Context & Topology Scorer (config.py)<br/>Category (15%) + Campus Graph BFS Proximity (10%) + Time Window (5%)"]
+        FUSE["Weighted Fusion & Explainability<br/>0-100% Match Score + Reason Pills"]
+        NLP --> FUSE
+        CV --> FUSE
+        CTX --> FUSE
+    end
+
+    CLAIM["Claim & QR Handover Workflow<br/>Verification Prompt · Security Approval · CF-XXXX-ZONE Digital Pass"]
+    DB[("SQLite Database (db.py)<br/>Users · Items · Matches · Claims · Activity Logs")]
+    FS[("Local Image Storage<br/>/uploads Item Thumbnails & Photos")]
+
+    UI -->|"REST + Multipart FormData"| API
+    API -->|"Extract Visual Features"| CV
+    API -->|"Cross-Match Opposite Reports"| AI
+    API --> CLAIM
+    API <--> DB
+    API <--> FS
+```
+
+---
+
 ## Tech Stack
 - **Backend**: Python, FastAPI, SQLite, Pillow, NumPy, scikit-learn, RapidFuzz, Pydantic, Pytest
 - **Frontend**: React 18, Vite 6, Lucide Icons
@@ -55,3 +86,14 @@ Open `http://localhost:5173`.
 cd backend
 pytest -v
 ```
+
+---
+
+## Future Enhancements
+
+- **CLIP Cross-Modal Vision-Language Search**: Use multimodal embeddings so a text-only lost report (e.g., *"matte black laptop sleeve with red zipper"*) directly retrieves matching uploaded photos even when descriptions are sparse.
+- **OCR for Campus IDs & Serial Numbers**: Automatically extract student roll numbers, cardholder names, and device serial/IMEI tags from uploaded photos (with privacy masking on public feeds).
+- **Real-Time Match Notifications**: Instant Email, Web Push, and WhatsApp/Telegram alerts when a high-confidence AI match is detected for an open lost report.
+- **QR Asset Tagging & Smart Drop-Boxes**: Printable personal QR stickers for student laptops/bottles and integration with campus security drop-box kiosks.
+- **College SSO & Multi-Campus Federation**: University OAuth2 / Microsoft Entra ID login and cross-campus department desk routing.
+- **Predictive Hotspot Insights**: Time-of-day and semester-exam-period analytics to help campus security deploy proactive lost-item collection desks.
