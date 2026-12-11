@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.db
+backend/.env
+backend/uploads/item_*.png
+backend/uploads/item_*.jpg
+backend/uploads/item_*.jpeg
+backend/uploads/item_*.webp
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+.vite/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
